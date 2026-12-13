@@ -1,0 +1,40 @@
+FL-IDS MONITOR - HƯỚNG DẪN
+
+1. Sản phẩm là gì
+   Ứng dụng web chạy hoàn toàn trong trình duyệt (HTML + JavaScript). Không cần Python, Streamlit hay
+   máy chủ khi sử dụng. Có thể chép cả thư mục fl_ids_monitor vào USB, gửi cho người khác, hoặc đặt lên
+   bất kỳ dịch vụ web tĩnh nào. Mở index.html bằng Chrome/Edge/Firefox là chạy.
+
+2. Chuẩn bị dữ liệu cho app (làm MỘT lần, trên máy đã huấn luyện)
+   Python chỉ dùng ở bước này để đổi mô hình .pt sang dạng web, không dùng khi chạy app.
+   a) Giải nén file zip vào thư mục đồ án (nơi có fl_core.py, models/, results_groups.csv,
+      loss_by_round.csv, thư mục data/). Sẽ có thư mục fl_ids_monitor/ và file export_for_web.py.
+   b) Mở terminal trong thư mục đồ án (đã bật venv) và chạy:
+          python export_for_web.py
+      Script chạy lại prepare_data_groups.py để lấy bộ chuẩn hóa (lúc huấn luyện chưa lưu nó), nên mất
+      thời gian như lần chạy đầu. Kết quả là processed_groups.npz giống hệt trước đó. Script in
+      "TRÙNG với lần trước" nếu tập thi không đổi.
+   c) Script ghi fl_ids_monitor/data.js (24 mô hình, ngưỡng, bộ chuẩn hóa, kết quả, loss) và
+      fl_ids_monitor/sample_traffic.csv (khoảng 2.000 dòng mẫu).
+
+3. Sử dụng
+   Mở fl_ids_monitor/index.html. Chân thanh bên trái hiện "Đã nạp 24 mô hình" là đúng.
+   - Tổng quan: kết quả chính của đề tài.
+   - Phát hiện lưu lượng: nạp CSV (39 cột như CIC-IoT2023), chọn bộ gộp / % client độc hại / seed / FPR.
+     Cột nhãn (label, group hoặc type) là tùy chọn; có thì app báo đúng/sai và Recall theo nhóm.
+   - Mô phỏng học liên kết: xem 10 client, client đổi nhãn, máy chủ gộp bằng FedAvg hay Trimmed Mean.
+   - Đánh giá và so sánh: Recall 7 nhóm, số mẫu bỏ sót, chênh lệch TM - FedAvg ở cùng FPR.
+   - Dữ liệu mới và học thêm: nạp CSV có nhãn, học liên kết thêm ngay trong trình duyệt, so sánh trước/sau.
+
+4. Lưu ý khi trình bày với cô
+   - Mô hình chỉ có hai lớp Benign/Attack. Tên nhóm (DDoS, Recon...) chỉ dùng để thống kê khi file có nhãn.
+   - Trang "học thêm" là mô phỏng huấn luyện liên kết trong trình duyệt trên dữ liệu bạn nạp; 24 mô hình
+     gốc không bị thay đổi. Kết quả trước/sau chỉ có ý nghĩa với phần dữ liệu được giữ riêng để thi.
+   - Chưa có: bắt gói tin trực tiếp, xác định IP thủ phạm, tự chặn kết nối.
+   - File data.js đi kèm ban đầu chỉ chứa bảng kết quả từ lần chạy của bạn (chưa có mô hình); các trang
+     Phát hiện và Học thêm cần chạy bước 2.
+
+5. Lỗi thường gặp
+   - "Chưa có mô hình": chưa chạy export_for_web.py, hoặc data.js bị ghi đè bằng bản cũ.
+   - "File thiếu cột": CSV phải đủ 39 cột đặc trưng với đúng tên (thứ tự không quan trọng).
+   - File CSV quá lớn: app đọc tối đa 200.000 dòng; nên dùng file dưới vài chục MB.
