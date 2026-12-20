@@ -4,173 +4,52 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FL-IDS Monitor</title>
-<style>
-:root{
-  color-scheme: light;
-  --bg:#eef1f5; --surface:#ffffff; --surface-2:#f6f8fa; --ink:#0f1c2e; --ink-2:#556274; --line:#dbe1e8; --grid:#e8ecf1;
-  --rail:#0e1a2b; --rail-ink:#b9c6d6; --rail-on:#ffffff; --rail-line:#22324a;
-  --s1:#257de0; --s2:#f47230; --s3:#00b894;
-  --bad:#c9322b; --bad-bg:#fdecea; --ok:#117a2a; --ok-bg:#e6f5ea; --warn-bg:#fff4dc; --warn:#8a5a00;
-  --focus:#257de0; --shadow:0 1px 2px rgba(15,28,46,.06);
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    color-scheme: dark;
-    --bg:#0b131d; --surface:#142030; --surface-2:#192738; --ink:#e8eef5; --ink-2:#9aa8b8; --line:#26364a; --grid:#1e2d40;
-    --rail:#08101a; --rail-ink:#93a3b6; --rail-line:#1a2a3f;
-    --s1:#338ced; --s2:#e76624; --s3:#00a888;
-    --bad:#ff7b72; --bad-bg:#3a1c1b; --ok:#4cc26a; --ok-bg:#15301e; --warn-bg:#352a10; --warn:#e9b44c; --shadow:none;
-  }
-}
-:root[data-theme="dark"]{
-  color-scheme: dark;
-  --bg:#0b131d; --surface:#142030; --surface-2:#192738; --ink:#e8eef5; --ink-2:#9aa8b8; --line:#26364a; --grid:#1e2d40;
-  --rail:#08101a; --rail-ink:#93a3b6; --rail-line:#1a2a3f;
-  --s1:#338ced; --s2:#e76624; --s3:#00a888;
-  --bad:#ff7b72; --bad-bg:#3a1c1b; --ok:#4cc26a; --ok-bg:#15301e; --warn-bg:#352a10; --warn:#e9b44c; --shadow:none;
-}
-*{box-sizing:border-box}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:15px/1.55 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums}
-button,select,input{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
-.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
-/* rail */
-.rail{background:var(--rail);color:var(--rail-ink);padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:22px}
-.brand{display:flex;gap:11px;align-items:center;padding:0 8px}
-.brand svg{flex:none}
-.brand b{display:block;color:var(--rail-on,#fff);font-size:17px;letter-spacing:.2px;line-height:1.15}
-.brand small{display:block;font-size:12px;color:var(--rail-ink);line-height:1.3;margin-top:2px}
-.nav{display:flex;flex-direction:column;gap:2px}
-.nav button{all:unset;box-sizing:border-box;display:flex;gap:11px;align-items:center;padding:10px 12px;border-radius:8px;cursor:pointer;color:var(--rail-ink);font-size:14.5px}
-.nav button:hover{background:rgba(255,255,255,.06);color:#fff}
-.nav button[aria-current="page"]{background:rgba(255,255,255,.1);color:#fff;font-weight:600;box-shadow:inset 3px 0 0 var(--s1)}
-.nav button:focus-visible{outline:2px solid #7fb4f5}
-.nav svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.rail-foot{margin-top:auto;font-size:12.5px;border-top:1px solid var(--rail-line);padding:14px 8px 0;line-height:1.5}
-.rail-foot .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:#e9b44c}
-.rail-foot .dot.on{background:#4cc26a}
-.rail-foot button{all:unset;cursor:pointer;color:var(--rail-ink);text-decoration:underline;font-size:12px;margin-top:6px;display:block}
-/* main */
-main{padding:28px 34px 60px;max-width:1180px;width:100%}
-h1{font-size:27px;line-height:1.2;margin:0 0 6px;font-weight:650;letter-spacing:-.2px}
-h2{font-size:18px;margin:0 0 4px;font-weight:650}
-h3{font-size:15px;margin:0 0 4px;font-weight:650}
-.lede{color:var(--ink-2);margin:0 0 22px;max-width:70ch}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px;box-shadow:var(--shadow);margin-bottom:18px}
-.card>header{margin-bottom:12px}
-.card>header p{margin:0;color:var(--ink-2);font-size:14px}
-.muted{color:var(--ink-2)}
-.small{font-size:13px}
-.grid{display:grid;gap:18px}
-.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
-.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
-.stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
-.stat b{display:block;font-size:24px;line-height:1.15;font-weight:650}
-.stat span{font-size:13px;color:var(--ink-2)}
-.stat.bad b{color:var(--bad)}
-/* controls */
-.controls{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:flex-end;margin-bottom:16px}
-.field{display:flex;flex-direction:column;gap:5px}
-.field>label,.field>span.lab{font-size:13px;color:var(--ink-2)}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
-.seg button{all:unset;box-sizing:border-box;padding:7px 13px;cursor:pointer;font-size:14px;border-right:1px solid var(--line)}
-.seg button:last-child{border-right:0}
-.seg button:hover{background:var(--surface-2)}
-.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface);font-weight:600}
-.seg button:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
-select,input[type=number]{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 10px;min-height:34px}
-input[type=range]{accent-color:var(--s1);width:100%}
-.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 15px;cursor:pointer;font-weight:600}
-.btn:hover{background:var(--surface-2)}
-.btn.primary{background:var(--s1);border-color:var(--s1);color:#fff}
-.btn.primary:hover{filter:brightness(.93)}
-.btn[disabled]{opacity:.5;cursor:not-allowed}
-/* notices */
-.note{border-radius:8px;padding:10px 14px;font-size:14px;margin:0 0 16px;border:1px solid var(--line);background:var(--surface-2)}
-.note.warn{background:var(--warn-bg);border-color:transparent;color:var(--ink)}
-.note.bad{background:var(--bad-bg);border-color:transparent}
-.note b{font-weight:650}
-/* tables */
-.tw{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--grid);white-space:nowrap}
-th{font-weight:600;color:var(--ink-2);font-size:13px;background:var(--surface)}
-th:first-child,td:first-child{text-align:left}
-td.l,th.l{text-align:left}
-tbody tr:hover{background:var(--surface-2)}
-tr.click{cursor:pointer}
-tr.sel{background:var(--surface-2);box-shadow:inset 3px 0 0 var(--s1)}
-.badge{display:inline-flex;gap:5px;align-items:center;padding:2px 9px;border-radius:99px;font-size:12.5px;font-weight:600}
-.badge.bad{background:var(--bad-bg);color:var(--bad)}
-.badge.ok{background:var(--ok-bg);color:var(--ok)}
-.badge.warn{background:var(--warn-bg);color:var(--warn)}
-.pos{color:var(--ok);font-weight:600}.neg{color:var(--bad);font-weight:600}
-/* drop zone */
-.drop{border:1.5px dashed var(--ink-2);border-radius:10px;padding:22px;text-align:center;cursor:pointer;background:var(--surface-2);display:block}
-.drop:hover,.drop.over{border-color:var(--s1);background:var(--surface)}
-.drop input{display:none}
-.drop b{display:block;font-size:15px}
-/* charts */
-.chart{width:100%;height:auto;display:block;overflow:visible}
-.chart text{fill:var(--ink-2);font-size:12px;font-family:inherit}
-.chart .axis{stroke:var(--ink-2);stroke-width:1}
-.chart .grid{stroke:var(--grid);stroke-width:1}
-.chart .hit{fill:transparent}
-.chart .hit:hover{fill:var(--ink);fill-opacity:.05}
-.chart .lbl{fill:var(--ink);font-weight:600}
-.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;margin-bottom:8px}
-.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-.legend i.line{height:3px;vertical-align:3px;border-radius:2px;width:16px}
-#tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:var(--surface);padding:7px 10px;border-radius:7px;font-size:12.5px;line-height:1.45;max-width:300px;display:none;box-shadow:0 4px 14px rgba(0,0,0,.25)}
-#tip b{font-weight:650}
-/* flow steps */
-.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;counter-reset:s;margin:4px 0 0}
-.flow li{list-style:none;position:relative;padding:12px 14px 12px 14px;border-left:2px solid var(--line);font-size:14px}
-.flow li b{display:block;font-size:14px}
-.flow li span{color:var(--ink-2);font-size:13px}
-.flow li:first-child{border-left-color:var(--s1)}
-.bar-mini{height:8px;border-radius:4px;background:var(--grid);overflow:hidden}
-.bar-mini>i{display:block;height:100%;background:var(--s1)}
-.pager{display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:10px;font-size:14px}
-.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:14px}
-.kv dt{color:var(--ink-2)}.kv dd{margin:0;font-weight:600}
-.sim-wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;align-items:start}
-.status-line{min-height:44px;font-size:14.5px;background:var(--surface-2);border-radius:8px;padding:9px 13px;margin-top:8px}
-.client-ring text{fill:var(--ink);font-size:12px;font-weight:600;font-family:inherit}
-progress{width:100%;height:10px;accent-color:var(--s1)}
-.theme-btn{all:unset;cursor:pointer;font-size:12px;text-decoration:underline;color:var(--rail-ink)}
-@media (max-width:980px){
-  .sim-wrap,.g2,.g3{grid-template-columns:1fr}
-}
-@media (max-width:820px){
-  .app{grid-template-columns:1fr}
-  .rail{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:12px 14px;gap:8px 16px}
-  .nav{flex-direction:row;overflow-x:auto;width:100%}
-  .nav button{white-space:nowrap}
-  .rail-foot{display:none}
-  main{padding:20px 16px 50px}
-  h1{font-size:23px}
-}
-@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="app">
-  <aside class="rail">
-    <div class="brand">
-      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#1b2d47"/><path d="M7 22h4l3-9 4 13 3-8 2 4h4" fill="none" stroke="#5aa4f5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <div><b>FL-IDS Monitor</b><small>Phát hiện xâm nhập bằng học liên kết</small></div>
+<main>
+  <h1>Quét lưu lượng mạng bằng AI</h1>
+  <p class="sub">Chọn một file lưu lượng mạng, công cụ cho biết phần nào đáng ngờ. Hai mô hình học liên kết (FedAvg và Trimmed Mean) cùng chấm điểm để bạn so sánh khi có và không có phòng thủ trước tấn công đổi nhãn. Mọi xử lý diễn ra ngay trong trình duyệt, file của bạn không bị gửi đi đâu.</p>
+  <div class="controls">
+    <div class="field"><span>Tỉ lệ client độc hại</span><div class="seg" id="mal"></div></div>
+    <div class="field"><span>Mức báo động nhầm (FPR)</span><div class="seg" id="fpr"></div></div>
+  </div>
+  <p class="msg" style="margin:-8px 0 18px">Hai lựa chọn này chọn mô hình dùng để quét. Tỉ lệ client độc hại là mức kẻ tấn công can thiệp khi huấn luyện mô hình. Mức báo động nhầm 1% nghĩa là cứ 100 lưu lượng bình thường, mô hình chấp nhận báo nhầm khoảng 1.</p>
+  <h2 class="h">Quét file của bạn</h2>
+  <p class="sub" style="margin-bottom:12px">Hỗ trợ file CSV có các cột đặc trưng của bộ dữ liệu CIC-IoT2023 (có hoặc không có cột nhãn) và file PCAP hoặc PCAPNG bắt từ Wireshark, tcpdump. Công cụ tự làm sạch dữ liệu (ô trống, giá trị lỗi, dòng trùng) và quét file lớn từng đợt nên không bị treo.</p>
+  <div class="card"><div class="bar">
+    <button class="btn main" id="bFile" type="button">Chọn file CSV hoặc PCAP</button>
+    <button class="btn" id="bSample" type="button">Thử với dữ liệu mẫu</button>
+    <label class="winbox" id="winBox" hidden title="File PCAP được cắt thành từng nhóm gói tin của cùng một cặp máy, mỗi nhóm được chấm điểm riêng.">Số gói tin mỗi lần xét <select id="win"><option value="10">10 gói</option><option value="100">100 gói</option></select></label>
+    <input type="file" id="fFile" accept=".csv,.pcap,.pcapng,.cap,text/csv" hidden>
+  </div><p class="msg" id="scanMsg"></p></div>
+  <div id="prog"></div>
+  <div id="mapBox"></div>
+  <div id="scanOut" style="margin-top:18px"></div>
+  <details><summary>Cách đọc kết quả và giới hạn của công cụ</summary>
+    <div class="card" style="margin-top:10px">
+      <p style="margin:0 0 8px"><b>Không có phòng thủ</b> là mô hình gộp bằng FedAvg. <b>Có phòng thủ</b> là mô hình gộp bằng Trimmed Mean, có khả năng chịu được client độc hại hơn. Công cụ cho thấy hai mô hình khác nhau ở những dòng nào.</p>
+      <p style="margin:0 0 8px">Mô hình chỉ phân biệt <b>tấn công</b> và <b>bình thường</b>, không xác định được loại tấn công. Chỉ file CSV có cột nhãn mới cho biết tỉ lệ phát hiện theo từng nhóm.</p>
+      <p style="margin:0 0 8px">Mô hình được huấn luyện trên lưu lượng IoT. Với file PCAP, đặc trưng được tính từ gói tin theo cách gần đúng, nên kết quả chỉ để tham khảo. Lưu lượng máy tính thông thường có thể bị báo nhầm.</p>
+      <p style="margin:0">CSV cần đúng tên các cột đặc trưng của CIC-IoT2023. Nếu thiếu ít cột, bạn có thể ghép cột bằng tay. File thiếu quá nhiều cột sẽ không quét được.</p>
     </div>
-    <nav class="nav" id="nav" aria-label="Điều hướng"></nav>
-    <div class="rail-foot" id="railFoot"></div>
-  </aside>
-  <main id="view" tabindex="-1"></main>
-</div>
-<div id="tip" role="tooltip"></div>
+  </details>
+  <div id="proj" style="margin-top:18px" hidden>
+  <h2 class="h">Kết quả thực nghiệm khi huấn luyện</h2>
+  <p class="sub">Tỉ lệ phát hiện từng nhóm tấn công khi một số client cố tình đổi nhãn Attack thành Benign. Hai biểu đồ dùng cùng mức báo động nhầm nên so sánh công bằng.</p>
+  <div class="two">
+    <section class="card" id="left"></section>
+    <section class="card" id="right"></section>
+  </div>
+  <div class="card sum" id="sum"></div>
+  <details><summary>Xem bảng số liệu</summary><div id="tbl"></div></details>
+  <p class="foot">Số liệu là trung bình 3 seed trên tập thi sạch, mô hình MLP 39-64-32-1, 10 client, 30 vòng.</p>
+  </div>
+</main>
 <script src="data.js"></script>
 <script src="core.js"></script>
-<script src="app.js"></script>
+<script src="bieudo.js"></script>
+<script src="pcap.js"></script>
+<script src="quet.js"></script>
 </body>
 </html>
